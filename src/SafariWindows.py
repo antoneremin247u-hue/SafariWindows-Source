@@ -1,6 +1,7 @@
 import sys
 import os
 import json
+import base64
 import html
 import ctypes
 import sqlite3
@@ -28,7 +29,7 @@ try:
     from qtwebview2 import DictJsBridge
 except ImportError:
     DictJsBridge = None
-from PySide6.QtCore import Qt, QUrl, QPoint, QRect, QByteArray, QSize, Signal, QTimer, QObject, QStandardPaths, QProcess
+from PySide6.QtCore import Qt, QUrl, QPoint, QRect, QByteArray, QSize, Signal, QTimer, QObject, QStandardPaths, QProcess, QBuffer, QIODevice
 from PySide6.QtGui import (
     QKeySequence,
     QShortcut,
@@ -127,6 +128,7 @@ PASSWORD_VAULT_FILE = DATA_DIR / "passwords.vault"
 DEFAULT_SETTINGS = {
     "home_page": "",
     "start_page_background": "aurora",
+    "start_page_custom_background": "",
     "search_engine": "google",
     "download_directory": "",
     "save_history": True,
@@ -144,6 +146,7 @@ START_PAGE_BACKGROUNDS = {
     "sunset": "Закат",
     "graphite": "Графит",
     "minimal": "Минимализм",
+    "custom": "Собственное изображение",
 }
 
 SEARCH_ENGINES = {
@@ -3889,6 +3892,15 @@ body[data-theme="dark"][data-background="graphite"] {
 body[data-theme="dark"][data-background="minimal"] {
     background-image: linear-gradient(135deg, #181A20 0%, #20232A 100%) !important;
 }
+body[data-theme="dark"][data-background="custom"] {
+    background-image:
+        linear-gradient(rgba(7,11,18,.58), rgba(7,11,18,.58)),
+        url("__SAFARI_CUSTOM_BACKGROUND_DATA__") !important;
+    background-size: cover !important;
+    background-position: center center !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed !important;
+}
 body[data-theme="dark"] .brand,
 body[data-theme="dark"] h1 { color: #F4F6FA !important; }
 body[data-theme="dark"] .brand-symbol {
@@ -3982,6 +3994,15 @@ body[data-background="graphite"] {
     background: linear-gradient(135deg, #E8EBF0 0%, #F4F5F7 52%, #E7EAF0 100%);
 }
 body[data-background="minimal"] { background: #F4F5F7; }
+body[data-background="custom"] {
+    background-image:
+        linear-gradient(rgba(245,248,253,.36), rgba(245,248,253,.36)),
+        url("__SAFARI_CUSTOM_BACKGROUND_DATA__");
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
 
 .page-shell {
     position: relative;
@@ -4214,6 +4235,23 @@ h1 {
     border-radius: 16px;
     line-height: 1.8;
 }
+.recent-section { margin-top: 38px; }
+.recent-sites { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.recent-site {
+    display: flex; align-items: center; gap: 12px; min-width: 0; padding: 11px 13px;
+    text-decoration: none; color: #2B374B; background: rgba(255,255,255,.58);
+    border: 1px solid rgba(255,255,255,.78); border-radius: 13px; backdrop-filter: blur(12px);
+    transition: transform .18s, background .18s, box-shadow .18s;
+}
+.recent-site:hover { transform: translateY(-2px); background: rgba(255,255,255,.88); box-shadow: 0 9px 22px rgba(49,66,98,.08); }
+.recent-icon { flex-shrink: 0; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: rgba(235,240,248,.92); }
+.recent-icon img { width: 23px; height: 23px; object-fit: contain; border-radius: 4px; }
+.recent-fallback { display: none; color: #52627C; font-size: 15px; font-weight: 750; }
+.recent-info { flex: 1; min-width: 0; }
+.recent-name { overflow: hidden; color: inherit; font-size: 11px; font-weight: 700; white-space: nowrap; text-overflow: ellipsis; }
+.recent-domain { overflow: hidden; margin-top: 4px; color: #98A2B1; font-size: 9px; white-space: nowrap; text-overflow: ellipsis; }
+.recent-time { flex-shrink: 0; color: #9AA5B4; font-size: 9px; }
+.empty-recent { grid-column: 1 / -1; padding: 23px; color: #8D98A8; text-align: center; background: rgba(255,255,255,.42); border: 1px dashed rgba(132,148,174,.30); border-radius: 13px; font-size: 11px; }
 .footer {
     margin-top: 64px;
     text-align: center;
@@ -4235,6 +4273,7 @@ h1 {
     h1 { letter-spacing: -1.5px; }
     .favorites { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .favorite { min-height: 112px; padding: 14px; }
+    .recent-sites { grid-template-columns: minmax(0, 1fr); }
     .section-description { display: none; }
 }
 </style>
@@ -4301,6 +4340,14 @@ h1 {
         <div class="section-description">Ваши избранные сайты</div>
     </div>
     <div class="favorites"><!--BOOKMARKS--></div>
+</section>
+
+<section class="recent-section">
+    <div class="section-heading">
+        <div class="section-title">Недавно посещённые</div>
+        <div class="section-description">Продолжить просмотр</div>
+    </div>
+    <div class="recent-sites"><!--RECENT_SITES--></div>
 </section>
 
 <footer class="footer">SAFARIWINDOWS · POWERED BY WEBVIEW2</footer>
@@ -4631,6 +4678,33 @@ class BrowserSettingsDialog(MacDialog):
         background_hint.setWordWrap(True)
         background_layout.addWidget(background_hint)
 
+        background_actions = QHBoxLayout()
+        background_actions.setSpacing(8)
+        choose_background_button = QPushButton("Выбрать изображение…")
+        choose_background_button.setObjectName("SettingsBrowse")
+        choose_background_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        choose_background_button.clicked.connect(self.choose_start_page_background)
+        background_actions.addWidget(choose_background_button)
+        reset_background_button = QPushButton("Сбросить к встроенному")
+        reset_background_button.setObjectName("SoftButton")
+        reset_background_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        reset_background_button.clicked.connect(self.reset_start_page_background)
+        background_actions.addWidget(reset_background_button)
+        background_actions.addStretch(1)
+        background_layout.addLayout(background_actions)
+
+        self._start_page_custom_background = str(
+            self._settings.get("start_page_custom_background", "") or ""
+        )
+        self.start_page_background_file_label = QLabel(
+            Path(self._start_page_custom_background).name
+            if self._start_page_custom_background and Path(self._start_page_custom_background).is_file()
+            else "Собственное изображение не выбрано"
+        )
+        self.start_page_background_file_label.setObjectName("SettingsHint")
+        self.start_page_background_file_label.setWordWrap(True)
+        background_layout.addWidget(self.start_page_background_file_label)
+
         layout.addStretch(1)
         return page
 
@@ -4808,6 +4882,72 @@ class BrowserSettingsDialog(MacDialog):
         layout.addStretch(1)
         return page
 
+    def choose_start_page_background(self):
+        selected, _filter = QFileDialog.getOpenFileName(
+            self,
+            "Выберите фоновое изображение",
+            str(Path.home()),
+            "Изображения (*.png *.jpg *.jpeg *.bmp *.webp)",
+        )
+        if not selected:
+            return
+
+        source_pixmap = QPixmap(selected)
+        if source_pixmap.isNull():
+            show_safari_message(
+                self,
+                "Не удалось открыть изображение",
+                "Выберите корректный файл PNG, JPG, JPEG, BMP или WEBP.",
+                "warning",
+            )
+            return
+
+        scaled = source_pixmap.scaled(
+            QSize(1920, 1200),
+            Qt.AspectRatioMode.KeepAspectRatio,
+            Qt.TransformationMode.SmoothTransformation,
+        )
+        buffer = QBuffer()
+        if not buffer.open(QIODevice.OpenModeFlag.WriteOnly):
+            show_safari_message(self, "Ошибка", "Не удалось подготовить изображение.", "error")
+            return
+
+        try:
+            if not scaled.save(buffer, "JPEG", 88):
+                show_safari_message(self, "Ошибка", "Не удалось обработать выбранное изображение.", "error")
+                return
+            image_bytes = bytes(buffer.data())
+        finally:
+            buffer.close()
+
+        try:
+            DATA_DIR.mkdir(parents=True, exist_ok=True)
+            target = DATA_DIR / "start_page_custom_background.jpg"
+            temporary = target.with_name(target.name + ".tmp")
+            temporary.write_bytes(image_bytes)
+            temporary.replace(target)
+        except OSError as error:
+            show_safari_message(
+                self,
+                "Не удалось сохранить изображение",
+                f"Проверьте доступ к папке данных SafariWindows.\\n\\n{error}",
+                "error",
+            )
+            return
+
+        self._start_page_custom_background = str(target)
+        custom_index = self.start_page_background_combo.findData("custom")
+        if custom_index < 0:
+            self.start_page_background_combo.addItem("Собственное изображение", "custom")
+            custom_index = self.start_page_background_combo.findData("custom")
+        self.start_page_background_combo.setCurrentIndex(custom_index)
+        self.start_page_background_file_label.setText(target.name)
+
+    def reset_start_page_background(self):
+        aurora_index = self.start_page_background_combo.findData("aurora")
+        if aurora_index >= 0:
+            self.start_page_background_combo.setCurrentIndex(aurora_index)
+
     def choose_download_directory(self):
         current = self.download_directory_edit.text().strip() or str(Path.home())
         selected = QFileDialog.getExistingDirectory(
@@ -4829,6 +4969,7 @@ class BrowserSettingsDialog(MacDialog):
             "confirm_close_with_multiple_tabs": self.confirm_close_check.isChecked(),
             "theme": str(self.theme_combo.currentData() or "light"),
             "start_page_background": str(self.start_page_background_combo.currentData() or "aurora"),
+            "start_page_custom_background": self._start_page_custom_background,
             "offer_password_save": self.offer_password_save_check.isChecked(),
             "offer_password_autofill": self.offer_password_autofill_check.isChecked(),
         }
@@ -6523,6 +6664,14 @@ class SafariWindows(QMainWindow):
         settings["home_page"] = str(settings.get("home_page") or "").strip()
         if settings.get("start_page_background") not in START_PAGE_BACKGROUNDS:
             settings["start_page_background"] = DEFAULT_SETTINGS["start_page_background"]
+        settings["start_page_custom_background"] = str(
+            settings.get("start_page_custom_background") or ""
+        ).strip()
+        if (
+            settings.get("start_page_background") == "custom"
+            and not Path(settings["start_page_custom_background"]).is_file()
+        ):
+            settings["start_page_background"] = DEFAULT_SETTINGS["start_page_background"]
         settings["download_directory"] = str(settings.get("download_directory") or "").strip()
         settings["save_history"] = bool(settings.get("save_history", True))
         settings["clear_history_on_exit"] = bool(settings.get("clear_history_on_exit", False))
@@ -6856,6 +7005,74 @@ class SafariWindows(QMainWindow):
 
         return "\n".join(cards)
 
+    @staticmethod
+    def _format_recent_visit_time(timestamp):
+        try:
+            visited = datetime.fromtimestamp(float(timestamp))
+        except (TypeError, ValueError, OSError, OverflowError):
+            return ""
+
+        today = datetime.now().date()
+        if visited.date() == today:
+            return "Сегодня, " + visited.strftime("%H:%M")
+        if visited.date() == today - timedelta(days=1):
+            return "Вчера, " + visited.strftime("%H:%M")
+        return visited.strftime("%d.%m.%Y")
+
+    def build_recently_visited_cards(self, limit=8):
+        try:
+            visits = self.history_store.get_visits(limit=80)
+        except (sqlite3.Error, OSError) as error:
+            print("Recent sites loading error:", error)
+            visits = []
+
+        cards = []
+        seen_domains = set()
+        for visit in visits:
+            raw_url = str(visit.get("url", "") or "")
+            parsed = urlparse(raw_url)
+            domain = (parsed.hostname or "").lower().removeprefix("www.")
+            if parsed.scheme.lower() not in ("http", "https") or not domain:
+                continue
+            if domain in seen_domains:
+                continue
+            seen_domains.add(domain)
+
+            title = str(visit.get("title") or domain).strip() or domain
+            safe_title = html.escape(title, quote=True)
+            safe_url = html.escape(raw_url, quote=True)
+            safe_domain = html.escape(domain, quote=True)
+            favicon_url = html.escape(
+                "https://www.google.com/s2/favicons?" + f"domain={quote(domain)}&sz=128",
+                quote=True,
+            )
+            first_letter = html.escape((title[:1] or "?").upper(), quote=True)
+            visit_time = html.escape(
+                self._format_recent_visit_time(visit.get("visited_at")),
+                quote=True,
+            )
+
+            cards.append(f"""
+            <a class="recent-site" href="{safe_url}">
+                <div class="recent-icon">
+                    <img src="{favicon_url}" alt="" loading="lazy"
+                         onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+                    <span class="recent-fallback">{first_letter}</span>
+                </div>
+                <div class="recent-info">
+                    <div class="recent-name">{safe_title}</div>
+                    <div class="recent-domain">{safe_domain}</div>
+                </div>
+                <div class="recent-time">{visit_time}</div>
+            </a>
+            """)
+            if len(cards) >= max(1, int(limit)):
+                break
+
+        if not cards:
+            return '<div class="empty-recent">Здесь появятся сайты, которые вы недавно посещали.</div>'
+        return "\n".join(cards)
+
     def build_start_page_html(self):
         search_key = str(self.settings.get("search_engine", "google"))
         search_engine = SEARCH_ENGINES.get(search_key, SEARCH_ENGINES["google"])
@@ -6864,11 +7081,27 @@ class SafariWindows(QMainWindow):
             "<!--BOOKMARKS-->",
             self.build_bookmark_cards(),
         )
+        page = page.replace("<!--RECENT_SITES-->", self.build_recently_visited_cards())
         page = page.replace("__SAFARI_SEARCH_URL_TEMPLATE__", search_template)
         background = str(self.settings.get("start_page_background", "aurora"))
         if background not in START_PAGE_BACKGROUNDS:
             background = "aurora"
+        custom_background_data = ""
+        custom_background_path = Path(
+            str(self.settings.get("start_page_custom_background", "") or "")
+        )
+        if background == "custom":
+            try:
+                if custom_background_path.is_file():
+                    encoded = base64.b64encode(custom_background_path.read_bytes()).decode("ascii")
+                    custom_background_data = f"data:image/jpeg;base64,{encoded}"
+                else:
+                    background = "aurora"
+            except OSError as error:
+                print("Custom start-page background loading error:", error)
+                background = "aurora"
         page = page.replace("__SAFARI_START_BACKGROUND__", background)
+        page = page.replace("__SAFARI_CUSTOM_BACKGROUND_DATA__", custom_background_data)
         page = page.replace("__SAFARI_THEME__", ACTIVE_THEME)
         if ACTIVE_THEME == "dark":
             page = page.replace("</style>", DARK_START_PAGE_CSS + "\n</style>", 1)
@@ -7019,7 +7252,9 @@ class SafariWindows(QMainWindow):
                 return
 
             title = (browser.title() or "").strip() or parsed.host()
-            self.history_store.add_visit(current_url, title)
+            visit_id = self.history_store.add_visit(current_url, title)
+            if visit_id is not None:
+                self.refresh_start_pages()
 
         except (RuntimeError, sqlite3.Error, OSError) as error:
             print("History recording error:", error)
@@ -7032,6 +7267,7 @@ class SafariWindows(QMainWindow):
         if QUrl(url).scheme().lower() in ("http", "https"):
             try:
                 self.history_store.update_latest_title(url, title)
+                self.refresh_start_pages()
             except (sqlite3.Error, OSError) as error:
                 print("History title update error:", error)
 
