@@ -77,7 +77,7 @@ from PySide6.QtWidgets import (
 # ==========================================
 
 PROJECT_DIR = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
-APP_VERSION = "1.0.1"
+APP_VERSION = "1.0.2"
 # Public GitHub repository that hosts official SafariWindows Releases.
 # Keep this owner/repository fixed in distributed builds.
 GITHUB_REPOSITORY = "antoneremin247u-hue/SafariWindows-Updates"
@@ -131,6 +131,7 @@ DEFAULT_SETTINGS = {
     "save_history": True,
     "clear_history_on_exit": False,
     "restore_previous_session": True,
+    "confirm_close_with_multiple_tabs": True,
     "theme": "light",
     "offer_password_save": True,
     "offer_password_autofill": True,
@@ -911,7 +912,7 @@ class MacDialog(QDialog):
 class SafariMessageDialog(MacDialog):
     """Small themed replacement for native Windows QMessageBox windows."""
 
-    def __init__(self, title, message, kind="info", parent=None, confirm=False):
+    def __init__(self, title, message, kind="info", parent=None, confirm=False, accept_text="Удалить"):
         super().__init__(title, parent, allow_maximize=False)
         self.confirm_mode = confirm
         self.setMinimumWidth(390)
@@ -958,7 +959,7 @@ class SafariMessageDialog(MacDialog):
             cancel_btn.clicked.connect(self.reject)
             footer.addWidget(cancel_btn)
 
-            accept_btn = QPushButton("Удалить")
+            accept_btn = QPushButton(accept_text)
             accept_btn.setObjectName("DangerButton")
             accept_btn.clicked.connect(self.accept)
             footer.addWidget(accept_btn)
@@ -978,9 +979,9 @@ def show_safari_message(parent, title, message, kind="info"):
     dialog.exec()
 
 
-def ask_safari_confirmation(parent, title, message):
+def ask_safari_confirmation(parent, title, message, accept_text="Удалить"):
     dialog = SafariMessageDialog(
-        title, message, "question", parent, confirm=True
+        title, message, "question", parent, confirm=True, accept_text=accept_text
     )
     return dialog.exec() == QDialog.DialogCode.Accepted
 
@@ -1273,6 +1274,8 @@ class UpdateManager(QObject):
             started = QProcess.startDetached(installer_path, [], str(self._download_path.parent))
             if not started:
                 raise RuntimeError("Windows не смог запустить скачанный установщик.")
+            # The updater must be able to close the browser without prompting.
+            self.main_window._skip_close_confirmation = True
             QTimer.singleShot(350, self.main_window.close)
 
         except Exception as error:
@@ -4244,6 +4247,21 @@ class BrowserSettingsDialog(MacDialog):
         session_hint.setObjectName("SettingsHint")
         session_hint.setWordWrap(True)
         card_layout.addWidget(session_hint)
+
+        self.confirm_close_check = QCheckBox(
+            "Подтверждать закрытие браузера при нескольких открытых вкладках"
+        )
+        self.confirm_close_check.setObjectName("SettingsCheck")
+        self.confirm_close_check.setChecked(
+            bool(self._settings.get("confirm_close_with_multiple_tabs", True))
+        )
+        card_layout.addWidget(self.confirm_close_check)
+        close_hint = QLabel(
+            "Перед закрытием SafariWindows спросит подтверждение, если открыто две или более вкладки."
+        )
+        close_hint.setObjectName("SettingsHint")
+        close_hint.setWordWrap(True)
+        card_layout.addWidget(close_hint)
         layout.addStretch(1)
         return page
 
@@ -4468,6 +4486,7 @@ class BrowserSettingsDialog(MacDialog):
             "save_history": self.save_history_check.isChecked(),
             "clear_history_on_exit": self.clear_history_exit_check.isChecked(),
             "restore_previous_session": self.restore_session_check.isChecked(),
+            "confirm_close_with_multiple_tabs": self.confirm_close_check.isChecked(),
             "theme": str(self.theme_combo.currentData() or "light"),
             "offer_password_save": self.offer_password_save_check.isChecked(),
             "offer_password_autofill": self.offer_password_autofill_check.isChecked(),
@@ -6165,6 +6184,9 @@ class SafariWindows(QMainWindow):
         settings["save_history"] = bool(settings.get("save_history", True))
         settings["clear_history_on_exit"] = bool(settings.get("clear_history_on_exit", False))
         settings["restore_previous_session"] = bool(settings.get("restore_previous_session", True))
+        settings["confirm_close_with_multiple_tabs"] = bool(
+            settings.get("confirm_close_with_multiple_tabs", True)
+        )
         settings["offer_password_save"] = bool(settings.get("offer_password_save", True))
         settings["offer_password_autofill"] = bool(settings.get("offer_password_autofill", True))
         if settings.get("theme") not in ("light", "dark"):
@@ -7276,6 +7298,22 @@ class SafariWindows(QMainWindow):
 
 
     def closeEvent(self, event):
+        tab_count = self.tabs.count() if hasattr(self, "tabs") else 0
+        if (
+            not getattr(self, "_skip_close_confirmation", False)
+            and self.settings.get("confirm_close_with_multiple_tabs", True)
+            and tab_count > 1
+        ):
+            confirmed = ask_safari_confirmation(
+                self,
+                "Закрыть SafariWindows?",
+                f"Открыто вкладок: {tab_count}.\nВы действительно хотите закрыть браузер?",
+                accept_text="Закрыть браузер",
+            )
+            if not confirmed:
+                event.ignore()
+                return
+
         try:
             if hasattr(self, "_session_save_timer"):
                 self._session_save_timer.stop()
