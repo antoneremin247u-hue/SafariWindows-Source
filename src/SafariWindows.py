@@ -4942,7 +4942,8 @@ class BrowserSettingsDialog(MacDialog):
 
         try:
             DATA_DIR.mkdir(parents=True, exist_ok=True)
-            target = DATA_DIR / "start_page_custom_background.jpg"
+            image_digest = hashlib.sha256(image_bytes).hexdigest()[:16]
+            target = DATA_DIR / f"start_page_custom_background_{image_digest}.jpg"
             temporary = target.with_name(target.name + ".tmp")
             temporary.write_bytes(image_bytes)
             temporary.replace(target)
@@ -7216,6 +7217,7 @@ class SafariWindows(QMainWindow):
         dialog = HistoryDialog(self.history_store, self)
         dialog.openRequested.connect(self.open_history_url)
         dialog.exec()
+        self.refresh_start_pages()
 
     def show_downloads(self):
         dialog = DownloadsDialog(self.download_manager, self)
