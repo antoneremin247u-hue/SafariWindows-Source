@@ -1,5 +1,5 @@
 #define MyAppName "SafariWindows"
-#define MyAppVersion "1.0.2"
+#define MyAppVersion "1.0.3"
 #define MyAppPublisher "SafariWindows Project"
 #define MyAppExeName "SafariWindows.exe"
 #define MyAppId "{{7A9D91D2-7B91-4B2D-91F7-4C2C5AE1A183}"
@@ -24,7 +24,7 @@ WizardSmallImageBackColor=#101A2E
 SetupIconFile=..\assets\SafariWindows.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 OutputDir=..\release
-OutputBaseFilename=SafariWindowsSetup_1.0.2_x64
+OutputBaseFilename=SafariWindowsSetup_1.0.3_x64
 Compression=lzma2/ultra64
 SolidCompression=yes
 ; User profile data is stored separately in %LOCALAPPDATA%\SafariWindows and is not removed on uninstall.
