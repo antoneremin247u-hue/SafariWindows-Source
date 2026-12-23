@@ -1,0 +1,47 @@
+
+This file lists modules PyInstaller was not able to find. This does not
+necessarily mean these modules are required for running your program. Both
+Python's standard library and 3rd-party Python packages often conditionally
+import optional modules, some of which may be available only on certain
+platforms.
+
+Types of import:
+* top-level: imported at the top-level - look at these first
+* conditional: imported within an if-statement
+* delayed: imported within a function
+* optional: imported within a try-except-statement
+
+IMPORTANT: Do NOT post this list to the issue-tracker. Use it as a basis for
+            tracking down the missing module yourself. Thanks!
+
+missing module named pwd - imported by posixpath (delayed, conditional, optional), shutil (delayed, optional), tarfile (optional), pathlib (delayed, optional), subprocess (delayed, conditional, optional), http.server (delayed, optional), netrc (delayed, conditional), getpass (delayed)
+missing module named grp - imported by shutil (delayed, optional), tarfile (optional), pathlib (delayed, optional), subprocess (delayed, conditional, optional)
+missing module named _posixsubprocess - imported by subprocess (conditional), multiprocessing.util (delayed)
+missing module named fcntl - imported by subprocess (optional)
+missing module named _posixshmem - imported by multiprocessing.resource_tracker (conditional), multiprocessing.shared_memory (conditional)
+missing module named _scproxy - imported by urllib.request (conditional)
+missing module named termios - imported by getpass (optional)
+missing module named multiprocessing.BufferTooShort - imported by multiprocessing (top-level), multiprocessing.connection (top-level)
+missing module named multiprocessing.AuthenticationError - imported by multiprocessing (top-level), multiprocessing.connection (top-level)
+missing module named posix - imported by posixpath (optional), shutil (conditional), importlib._bootstrap_external (conditional), os (conditional, optional)
+missing module named resource - imported by posix (top-level)
+missing module named _frozen_importlib_external - imported by importlib._bootstrap (delayed), importlib (optional), importlib.abc (optional), zipimport (top-level)
+excluded module named _frozen_importlib - imported by importlib (optional), importlib.abc (optional), zipimport (top-level)
+missing module named multiprocessing.get_context - imported by multiprocessing (top-level), multiprocessing.pool (top-level), multiprocessing.managers (top-level), multiprocessing.sharedctypes (top-level)
+missing module named multiprocessing.TimeoutError - imported by multiprocessing (top-level), multiprocessing.pool (top-level)
+missing module named multiprocessing.set_start_method - imported by multiprocessing (top-level), multiprocessing.spawn (top-level)
+missing module named multiprocessing.get_start_method - imported by multiprocessing (top-level), multiprocessing.spawn (top-level)
+missing module named pyimod02_importers - imported by C:\SafariWindows\venv\Lib\site-packages\PyInstaller\hooks\rthooks\pyi_rth_pkgutil.py (delayed)
+missing module named 'pyside2uic.uiparser' - imported by qtpy.uic (conditional, optional)
+missing module named pyside2uic - imported by qtpy.uic (conditional, optional)
+missing module named asyncio.DefaultEventLoopPolicy - imported by asyncio (delayed, conditional), asyncio.events (delayed, conditional)
+missing module named annotationlib - imported by typing_extensions (conditional)
+missing module named pytest - imported by qtpy.tests.conftest (top-level), qtpy.tests.test_cli (top-level), qtpy.tests.test_compat (top-level), qtpy.tests.utils (top-level), qtpy.tests.test_macos_checks (top-level), qtpy.tests.test_main (top-level), qtpy.tests.test_missing_optional_deps (top-level), qtpy.tests.test_qdesktopservice_split (top-level), qtpy.tests.test_qsci (top-level), qtpy.tests.test_qt3danimation (top-level), qtpy.tests.test_qt3dcore (top-level), qtpy.tests.test_qt3dextras (top-level), qtpy.tests.test_qt3dinput (top-level), qtpy.tests.test_qt3dlogic (top-level), qtpy.tests.test_qt3drender (top-level), qtpy.tests.test_qtaxcontainer (top-level), qtpy.tests.test_qtbluetooth (top-level), qtpy.tests.test_qtcharts (top-level), qtpy.tests.test_qtconcurrent (top-level), qtpy.tests.test_qtcore (top-level), qtpy.tests.test_qtdatavisualization (top-level), qtpy.tests.test_qtdbus (top-level), qtpy.tests.test_qtdesigner (top-level), qtpy.tests.test_qtgui (top-level), qtpy.tests.test_qtlocation (top-level), qtpy.tests.test_qtmacextras (top-level), qtpy.tests.test_qtmultimedia (top-level), qtpy.tests.test_qtnetworkauth (top-level), qtpy.tests.test_qtopenglwidgets (top-level), qtpy.tests.test_qtpdf (top-level), qtpy.tests.test_qtpdfwidgets (top-level), qtpy.tests.test_qtpositioning (top-level), qtpy.tests.test_qtprintsupport (top-level), qtpy.tests.test_qtpurchasing (top-level), qtpy.tests.test_qtquick3d (top-level), qtpy.tests.test_qtquickcontrols2 (top-level), qtpy.tests.test_qtremoteobjects (top-level), qtpy.tests.test_qtscxml (top-level), qtpy.tests.test_qtsensors (top-level), qtpy.tests.test_qtserialport (top-level), qtpy.tests.test_qtsql (top-level), qtpy.tests.test_qtstatemachine (top-level), qtpy.tests.test_qtsvg (top-level), qtpy.tests.test_qtsvgwidgets (top-level), qtpy.tests.test_qttest (top-level), qtpy.tests.test_qttexttospeech (top-level), qtpy.tests.test_qtuitools (top-level), qtpy.tests.test_qtwebenginecore (top-level), qtpy.tests.test_qtwebenginequick (top-level), qtpy.tests.test_qtwebenginewidgets (top-level), qtpy.tests.test_qtwidgets (top-level), qtpy.tests.test_qtwinextras (top-level), qtpy.tests.test_qtx11extras (top-level), qtpy.tests.test_qtxmlpatterns (top-level), qtpy.tests.test_shiboken (top-level), qtpy.tests.test_sip (top-level), qtpy.tests.test_uic (top-level)
+missing module named qcombobox_subclass - imported by qtpy.tests.test_uic (delayed)
+missing module named pytestqt - imported by qtpy.tests.test_qtwidgets (top-level)
+missing module named vms_lib - imported by platform (delayed, optional)
+missing module named 'java.lang' - imported by platform (delayed, optional)
+missing module named java - imported by platform (delayed)
+missing module named _winreg - imported by platform (delayed, optional)
+missing module named shiboken2 - imported by qtpy.shiboken (conditional)
+missing module named readline - imported by code (delayed, conditional, optional)

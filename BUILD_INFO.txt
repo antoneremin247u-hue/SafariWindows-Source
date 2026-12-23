@@ -1,0 +1,9 @@
+SafariWindows Release Kit
+Version: 1.0.1
+Target: Windows 10/11 x64-compatible
+Packaging: PyInstaller one-folder + Inno Setup 7
+Browser engine: Microsoft Edge WebView2 Runtime (Evergreen)
+User data: %LOCALAPPDATA%\SafariWindows (installed build)
+Updater: GitHub Releases API configured
+Update repository: antoneremin247u-hue/SafariWindows-Updates
+Installer AppId: {7A9D91D2-7B91-4B2D-91F7-4C2C5AE1A183}

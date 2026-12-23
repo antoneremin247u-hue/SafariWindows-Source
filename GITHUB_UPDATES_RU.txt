@@ -1,0 +1,63 @@
+SAFARIWINDOWS — ПОДКЛЮЧЁННЫЙ GITHUB UPDATER
+=============================================
+
+Официальный репозиторий обновлений:
+https://github.com/antoneremin247u-hue/SafariWindows-Updates
+
+В исходнике уже указано:
+  GITHUB_REPOSITORY = "antoneremin247u-hue/SafariWindows-Updates"
+
+Текущая версия исходника и установщика: 1.0.1
+
+КАК РАБОТАЕТ ПРОВЕРКА
+---------------------
+1. SafariWindows обращается к публичному GitHub Releases API:
+   https://api.github.com/repos/antoneremin247u-hue/SafariWindows-Updates/releases/latest
+2. Браузер сравнивает tag_name (например, v1.0.2) с текущей версией.
+3. Ищет asset с точным именем:
+   SafariWindowsSetup_<version>_x64.exe
+4. Показывает название релиза и release notes.
+5. После согласия скачивает установщик по HTTPS.
+6. Сверяет размер и SHA-256 с digest, который GitHub API возвращает для Release Asset.
+7. Только после успешной проверки запускает установщик.
+
+ПЕРВАЯ ПУБЛИКАЦИЯ 1.0.1
+-----------------------
+После сборки build_release.bat получи файл:
+  release\SafariWindowsSetup_1.0.1_x64.exe
+
+Открой репозиторий на GitHub → Releases → Create a new release.
+- Choose a tag: v1.0.1 (создать новый tag).
+- Release title: SafariWindows 1.0.1
+- Description: см. RELEASE_NOTES_1.0.1.md
+- Attach binaries: SafariWindowsSetup_1.0.1_x64.exe
+- Оставить Set as a pre-release выключенным.
+- Опубликовать Release (не Draft).
+
+ВАЖНО: проверка latest возвращает последний опубликованный стабильный релиз.
+Пока в репозитории нет опубликованного Release с asset, автообновление не сможет
+найти установщик и сообщит об ошибке.
+
+КАК ПРОВЕРИТЬ АВТООБНОВЛЕНИЕ
+----------------------------
+1. Установи вручную сборку 1.0.1 из этого комплекта.
+2. Опубликуй Release v1.0.1 с установщиком указанного имени.
+3. Для реального теста обновления, пока 1.0.1 остаётся установленной, подготовь
+   новую сборку 1.0.2: измени APP_VERSION в src\SafariWindows.py, MyAppVersion и
+   OutputBaseFilename в installer\SafariWindows.iss, а также имя в сообщении
+   build_release.bat. Затем запусти сборку.
+4. Опубликуй новый Release v1.0.2 с asset SafariWindowsSetup_1.0.2_x64.exe.
+5. Не устанавливая 1.0.2 вручную, открой установленную SafariWindows 1.0.1 и
+   проверь кнопку Настройки → Обновления → Проверить обновления. После проверки
+   согласись на скачивание и установку.
+
+БЕЗОПАСНОСТЬ И ДАННЫЕ
+---------------------
+- Не добавляй Personal Access Token в исходники или установщик. Для публичного
+  репозитория чтение Releases API доступно без токена.
+- Не загружай в репозиторий папку data, passwords.vault, cookies, историю,
+  профиль WebView2, локальное venv или пользовательские файлы.
+- SHA-256 защищает от повреждения или подмены скачанного файла относительно
+  digest, опубликованного GitHub API, но это не заменяет Authenticode-подпись.
+- Не меняй AppId в installer\SafariWindows.iss между версиями.
+- Профиль хранится отдельно в %LOCALAPPDATA%\SafariWindows.
