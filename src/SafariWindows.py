@@ -77,7 +77,7 @@ from PySide6.QtWidgets import (
 # ==========================================
 
 PROJECT_DIR = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
-APP_VERSION = "1.0.2"
+APP_VERSION = "1.0.3"
 # Public GitHub repository that hosts official SafariWindows Releases.
 # Keep this owner/repository fixed in distributed builds.
 GITHUB_REPOSITORY = "antoneremin247u-hue/SafariWindows-Updates"
@@ -126,6 +126,7 @@ PASSWORD_VAULT_FILE = DATA_DIR / "passwords.vault"
 
 DEFAULT_SETTINGS = {
     "home_page": "",
+    "start_page_background": "aurora",
     "search_engine": "google",
     "download_directory": "",
     "save_history": True,
@@ -135,6 +136,14 @@ DEFAULT_SETTINGS = {
     "theme": "light",
     "offer_password_save": True,
     "offer_password_autofill": True,
+}
+
+START_PAGE_BACKGROUNDS = {
+    "aurora": "Северное сияние",
+    "ocean": "Океан",
+    "sunset": "Закат",
+    "graphite": "Графит",
+    "minimal": "Минимализм",
 }
 
 SEARCH_ENGINES = {
@@ -3854,29 +3863,82 @@ QLabel#DownloadsLocation { color: #8993A4; font-size: 10px; }
 # ==========================================
 
 DARK_START_PAGE_CSS = r"""
-html, body { background: #191A1E !important; color: #F1F2F5 !important; color-scheme: dark; }
-.brand { color: #F1F2F5 !important; }
-.brand-symbol { background: #292A30 !important; border-color: #41434B !important; }
-.time { color: #E6E7EC !important; }
-.date, .subtitle { color: #A5A7B0 !important; }
-.eyebrow { color: #9699A3 !important; }
-h1 { color: #F4F5F7 !important; }
-.search-box { background: #27282E !important; border-color: #44464F !important; box-shadow: 0 2px 10px rgba(0,0,0,.22) !important; }
-.search-box:focus-within { background: #2A2B31 !important; border-color: #2684FF !important; }
-.search-icon { color: #A4A7B1 !important; }
-.search-input { color: #F1F2F5 !important; }
-.search-input::placeholder { color: #858893 !important; }
-.section-title { color: #E0E1E6 !important; }
-.section-description, .fav-url { color: #92949E !important; }
-.favorite { background: #25262B !important; border-color: #3B3D45 !important; color: #ECEEF2 !important; box-shadow: 0 1px 4px rgba(0,0,0,.18) !important; }
-.favorite:hover { background: #303137 !important; border-color: #51535D !important; }
-.fav-icon { background: #34363E !important; }
-.fav-fallback { color: #E1E2E8 !important; }
-.empty-favorites { background: #25262B !important; border-color: #4A4C55 !important; color: #A6A8B1 !important; }
-.footer { color: #747781 !important; }
-::-webkit-scrollbar { width: 10px; }
-::-webkit-scrollbar-track { background: #191A1E; }
-::-webkit-scrollbar-thumb { background: #41434B; border-radius: 5px; border: 2px solid #191A1E; }
+body[data-theme="dark"] {
+    color: #F2F4F8 !important;
+    background-color: #111722 !important;
+}
+body[data-theme="dark"][data-background="aurora"] {
+    background-image:
+        radial-gradient(ellipse at 14% 10%, rgba(61,91,151,.36), transparent 42%),
+        radial-gradient(ellipse at 88% 18%, rgba(103,66,145,.28), transparent 38%),
+        linear-gradient(135deg, #111722 0%, #171A2A 52%, #111D2A 100%) !important;
+}
+body[data-theme="dark"][data-background="ocean"] {
+    background-image:
+        radial-gradient(ellipse at 18% 10%, rgba(34,113,145,.32), transparent 44%),
+        linear-gradient(135deg, #101A25 0%, #142433 55%, #111B2B 100%) !important;
+}
+body[data-theme="dark"][data-background="sunset"] {
+    background-image:
+        radial-gradient(ellipse at 78% 8%, rgba(153,77,92,.28), transparent 42%),
+        linear-gradient(135deg, #211923 0%, #25202D 52%, #171D2B 100%) !important;
+}
+body[data-theme="dark"][data-background="graphite"] {
+    background-image: linear-gradient(135deg, #17191F 0%, #20232B 52%, #171A20 100%) !important;
+}
+body[data-theme="dark"][data-background="minimal"] {
+    background-image: linear-gradient(135deg, #181A20 0%, #20232A 100%) !important;
+}
+body[data-theme="dark"] .brand,
+body[data-theme="dark"] h1 { color: #F4F6FA !important; }
+body[data-theme="dark"] .brand-symbol {
+    background: rgba(255,255,255,.09) !important;
+    border-color: rgba(255,255,255,.13) !important;
+}
+body[data-theme="dark"] .time { color: #F0F2F7 !important; }
+body[data-theme="dark"] .date,
+body[data-theme="dark"] .subtitle,
+body[data-theme="dark"] .section-description { color: #A7AFBE !important; }
+body[data-theme="dark"] .eyebrow { color: #A6B6D2 !important; }
+body[data-theme="dark"] .search-box {
+    background: rgba(27,32,43,.88) !important;
+    border-color: rgba(255,255,255,.14) !important;
+    box-shadow: 0 18px 50px rgba(0,0,0,.22) !important;
+}
+body[data-theme="dark"] .search-box:focus-within {
+    border-color: rgba(85,151,255,.85) !important;
+    box-shadow: 0 0 0 4px rgba(54,126,235,.16), 0 18px 50px rgba(0,0,0,.22) !important;
+}
+body[data-theme="dark"] .search-icon { color: #A9B2C2 !important; }
+body[data-theme="dark"] .search-input { color: #F4F6FA !important; }
+body[data-theme="dark"] .search-input::placeholder { color: #8C96A8 !important; }
+body[data-theme="dark"] .section-title { color: #E8ECF4 !important; }
+body[data-theme="dark"] .favorite {
+    color: #EDF1F8 !important;
+    background: rgba(28,34,46,.82) !important;
+    border-color: rgba(255,255,255,.11) !important;
+    box-shadow: 0 10px 28px rgba(0,0,0,.16) !important;
+}
+body[data-theme="dark"] .favorite:hover {
+    background: rgba(39,48,64,.94) !important;
+    border-color: rgba(132,168,226,.35) !important;
+    box-shadow: 0 16px 34px rgba(0,0,0,.24) !important;
+}
+body[data-theme="dark"] .fav-icon { background: rgba(255,255,255,.09) !important; }
+body[data-theme="dark"] .fav-fallback { color: #E7ECF6 !important; }
+body[data-theme="dark"] .fav-url { color: #9CA7B8 !important; }
+body[data-theme="dark"] .empty-favorites {
+    color: #A9B2C0 !important;
+    background: rgba(28,34,46,.72) !important;
+    border-color: rgba(255,255,255,.17) !important;
+}
+body[data-theme="dark"] .footer { color: #778295 !important; }
+body[data-theme="dark"] ::-webkit-scrollbar-track { background: #111722; }
+body[data-theme="dark"] ::-webkit-scrollbar-thumb {
+    background: #414A5A;
+    border-radius: 6px;
+    border: 2px solid #111722;
+}
 """
 
 
@@ -3886,63 +3948,303 @@ START_PAGE_HTML = r"""
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Начальная страница — Safari</title>
+<title>Начальная страница — SafariWindows</title>
 <style>
 * { box-sizing: border-box; }
-html, body {
-    margin: 0;
+html, body { margin: 0; min-height: 100%; }
+body {
     min-height: 100vh;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    color: #1D1D1F;
     overflow-x: hidden;
-    background: #F5F5F7;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: #202633;
+    background: #EFF3FA;
+    transition: background .25s ease, color .25s ease;
 }
-.ambient { display: none; }
-.glow { display: none; }
-.shell { position: relative; z-index: 1; width: min(100% - 48px, 960px); margin: 0 auto; padding: 64px 0 40px; }
-.top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 77px; }
-.brand { display: flex; align-items: center; gap: 10px; color: #1D1D1F; font-size: 16px; font-weight: 650; letter-spacing: .1px; }
-.brand-symbol { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: #FFFFFF; border: 1px solid #E1E1E6; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+body[data-background="aurora"] {
+    background:
+        radial-gradient(ellipse at 12% 8%, rgba(142,178,239,.42), transparent 42%),
+        radial-gradient(ellipse at 88% 12%, rgba(194,166,235,.34), transparent 39%),
+        linear-gradient(135deg, #EDF3FC 0%, #F5F2FB 52%, #EEF5FC 100%);
+}
+body[data-background="ocean"] {
+    background:
+        radial-gradient(ellipse at 14% 8%, rgba(116,203,222,.35), transparent 42%),
+        radial-gradient(ellipse at 90% 16%, rgba(126,166,224,.32), transparent 40%),
+        linear-gradient(135deg, #EAF7FA 0%, #EDF3FC 54%, #E7F0FA 100%);
+}
+body[data-background="sunset"] {
+    background:
+        radial-gradient(ellipse at 84% 8%, rgba(247,174,150,.38), transparent 43%),
+        radial-gradient(ellipse at 12% 90%, rgba(212,170,221,.30), transparent 42%),
+        linear-gradient(135deg, #FFF1E9 0%, #F8EFF4 52%, #EEF1FA 100%);
+}
+body[data-background="graphite"] {
+    background: linear-gradient(135deg, #E8EBF0 0%, #F4F5F7 52%, #E7EAF0 100%);
+}
+body[data-background="minimal"] { background: #F4F5F7; }
+
+.page-shell {
+    position: relative;
+    z-index: 1;
+    width: min(100% - 64px, 1080px);
+    margin: 0 auto;
+    padding: 34px 0 42px;
+}
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 74px;
+}
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    color: #202633;
+    font-size: 16px;
+    font-weight: 720;
+    letter-spacing: -.25px;
+}
+.brand-symbol {
+    width: 39px;
+    height: 39px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: rgba(255,255,255,.72);
+    border: 1px solid rgba(255,255,255,.82);
+    box-shadow: 0 5px 18px rgba(40,58,90,.08);
+    backdrop-filter: blur(12px);
+}
+.brand-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.brand-caption {
+    color: #8994A7;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.55px;
+}
 .datetime { text-align: right; }
-.time { font-size: 21px; font-weight: 600; letter-spacing: .2px; font-variant-numeric: tabular-nums; color: #3A3A3C; }
-.date { margin-top: 4px; font-size: 12px; color: #86868B; }
-.hero { text-align: center; margin-bottom: 67px; }
-.eyebrow { color: #8A8A90; font-size: 10px; letter-spacing: 2.5px; font-weight: 700; margin-bottom: 18px; }
-h1 { font-size: clamp(34px,5vw,48px); font-weight: 650; letter-spacing: -1.8px; margin: 0; color: #1D1D1F; }
-.subtitle { font-size: 15px; color: #77777D; margin-top: 12px; margin-bottom: 32px; }
-.search-form { max-width: 620px; margin: auto; }
-.search-box { display: flex; align-items: center; gap: 13px; height: 56px; padding: 0 9px 0 20px; background: #FFFFFF; border: 1px solid #D8D8DE; border-radius: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.045); transition: border-color .18s,box-shadow .18s; }
-.search-box:focus-within { border-color: #007AFF; box-shadow: 0 0 0 3px rgba(0,122,255,.12), 0 2px 8px rgba(0,0,0,.04); }
-.search-icon { color: #86868B; font-size: 20px; }
-.search-input { flex: 1; min-width: 0; height: 100%; background: transparent; outline: none; border: none; color: #1D1D1F; font-size: 14px; }
-.search-input::placeholder { color: #A1A1A6; }
-.search-button { width: 38px; height: 38px; border: none; border-radius: 10px; background: #007AFF; color: white; cursor: pointer; font-size: 19px; transition: background .18s,transform .18s; }
-.search-button:hover { background: #006BE6; transform: translateY(-1px); }
-.section-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 17px; }
-.section-title { color: #3A3A3C; font-size: 14px; font-weight: 650; }
-.section-description { color: #98989D; font-size: 11px; }
-.favorites { display: grid; grid-template-columns: repeat(4,1fr); gap: 13px; }
-.favorite { display: flex; align-items: center; gap: 13px; min-width: 0; padding: 15px 14px; text-decoration: none; color: #1D1D1F; background: #FFFFFF; border: 1px solid #E4E4E8; border-radius: 13px; box-shadow: 0 1px 3px rgba(0,0,0,.035); transition: transform .18s,background .18s,border-color .18s,box-shadow .18s; }
-.favorite:hover { transform: translateY(-2px); background: #FFFFFF; border-color: #CFCFD5; box-shadow: 0 5px 15px rgba(0,0,0,.07); }
-.fav-icon { flex-shrink: 0; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 11px; background: #F2F2F7; }
-.fav-icon img { width: 29px; height: 29px; object-fit: contain; border-radius: 5px; image-rendering: auto; }
-.fav-fallback { display: none; color: #48484A; font-size: 19px; font-weight: 700; }
-.fav-info { min-width: 0; }
-.fav-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fav-url { color: #98989D; margin-top: 5px; font-size: 10px; }
-.empty-favorites { text-align: center; color: #86868B; padding: 35px; background: #FFFFFF; border: 1px dashed #D1D1D6; border-radius: 13px; }
-.footer { margin-top: 75px; text-align: center; color: #AEAEB2; font-size: 10px; letter-spacing: .8px; }
-@media (max-width:700px) { .shell { padding-top: 35px; } .top { margin-bottom: 55px; } .favorites { grid-template-columns: repeat(2,1fr); } .section-description { display: none; } }
-@media (max-width:420px) { .shell { width: calc(100% - 28px); } .favorites { gap: 9px; } .favorite { padding: 12px 9px; gap: 9px; } .fav-icon { width: 37px; height: 37px; } }
+.time {
+    color: #283449;
+    font-size: 22px;
+    font-weight: 650;
+    letter-spacing: -.5px;
+    font-variant-numeric: tabular-nums;
+}
+.date {
+    margin-top: 4px;
+    color: #8792A4;
+    font-size: 11px;
+    text-transform: capitalize;
+}
+.hero {
+    text-align: center;
+    margin: 0 auto 74px;
+}
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 17px;
+    color: #7285A5;
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: 2.5px;
+}
+.eyebrow::before, .eyebrow::after {
+    content: "";
+    width: 20px;
+    height: 1px;
+    background: currentColor;
+    opacity: .45;
+}
+h1 {
+    margin: 0;
+    color: #202B3D;
+    font-size: clamp(38px, 5vw, 56px);
+    font-weight: 680;
+    letter-spacing: -2.4px;
+    line-height: 1.08;
+}
+.subtitle {
+    margin: 13px 0 30px;
+    color: #77849A;
+    font-size: 14px;
+}
+.search-form { width: min(100%, 690px); margin: 0 auto; }
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    height: 60px;
+    padding: 0 10px 0 21px;
+    background: rgba(255,255,255,.78);
+    border: 1px solid rgba(255,255,255,.95);
+    border-radius: 17px;
+    box-shadow: 0 16px 42px rgba(48,67,105,.09), 0 2px 7px rgba(48,67,105,.04);
+    backdrop-filter: blur(18px);
+    transition: border-color .18s, box-shadow .18s, transform .18s;
+}
+.search-box:focus-within {
+    border-color: rgba(63,131,232,.48);
+    box-shadow: 0 0 0 4px rgba(63,131,232,.10), 0 18px 45px rgba(48,67,105,.12);
+    transform: translateY(-1px);
+}
+.search-icon { color: #8190A7; font-size: 21px; line-height: 1; }
+.search-input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: none;
+    color: #263247;
+    background: transparent;
+    font-size: 14px;
+}
+.search-input::placeholder { color: #9AA5B5; }
+.search-button {
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #568FE2, #3972CB);
+    color: white;
+    cursor: pointer;
+    font-size: 20px;
+    box-shadow: 0 5px 13px rgba(57,114,203,.22);
+    transition: transform .18s, filter .18s;
+}
+.search-button:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.search-note {
+    margin-top: 12px;
+    color: #9AA4B3;
+    font-size: 10px;
+}
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    margin-bottom: 17px;
+}
+.section-title {
+    color: #354156;
+    font-size: 14px;
+    font-weight: 730;
+    letter-spacing: -.15px;
+}
+.section-description { color: #98A2B1; font-size: 10px; }
+.favorites {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 13px;
+}
+.favorite {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+    min-width: 0;
+    min-height: 122px;
+    padding: 17px 17px 15px;
+    text-decoration: none;
+    color: #273348;
+    background: rgba(255,255,255,.68);
+    border: 1px solid rgba(255,255,255,.88);
+    border-radius: 16px;
+    box-shadow: 0 7px 22px rgba(49,66,98,.045);
+    backdrop-filter: blur(14px);
+    transition: transform .18s, background .18s, border-color .18s, box-shadow .18s;
+}
+.favorite:hover {
+    transform: translateY(-3px);
+    background: rgba(255,255,255,.91);
+    border-color: rgba(255,255,255,1);
+    box-shadow: 0 15px 30px rgba(49,66,98,.10);
+}
+.fav-icon {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 43px;
+    height: 43px;
+    border-radius: 13px;
+    background: rgba(235,240,248,.92);
+}
+.fav-icon img {
+    width: 27px;
+    height: 27px;
+    object-fit: contain;
+    border-radius: 5px;
+    image-rendering: auto;
+}
+.fav-fallback {
+    display: none;
+    color: #52627C;
+    font-size: 18px;
+    font-weight: 750;
+}
+.fav-info { width: 100%; min-width: 0; }
+.fav-name {
+    overflow: hidden;
+    color: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.fav-url {
+    overflow: hidden;
+    margin-top: 5px;
+    color: #98A2B1;
+    font-size: 10px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.empty-favorites {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: #8793A5;
+    padding: 34px;
+    background: rgba(255,255,255,.56);
+    border: 1px dashed rgba(132,148,174,.38);
+    border-radius: 16px;
+    line-height: 1.8;
+}
+.footer {
+    margin-top: 64px;
+    text-align: center;
+    color: #A3ADBB;
+    font-size: 9px;
+    font-weight: 650;
+    letter-spacing: 1.35px;
+}
+@media (max-width: 820px) {
+    .page-shell { width: min(100% - 42px, 700px); }
+    .topbar { margin-bottom: 62px; }
+    .favorites { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+    .page-shell { width: calc(100% - 30px); padding-top: 24px; }
+    .topbar { margin-bottom: 55px; }
+    .brand-caption { display: none; }
+    .hero { margin-bottom: 55px; }
+    h1 { letter-spacing: -1.5px; }
+    .favorites { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .favorite { min-height: 112px; padding: 14px; }
+    .section-description { display: none; }
+}
 </style>
 </head>
-<body>
-<div class="ambient"><div class="glow one"></div><div class="glow two"></div></div>
-<main class="shell">
-<header class="top">
+<body data-background="__SAFARI_START_BACKGROUND__" data-theme="__SAFARI_THEME__">
+<main class="page-shell">
+<header class="topbar">
     <div class="brand">
         <div class="brand-symbol">
-            <svg viewBox="0 0 64 64" width="27" height="27">
+            <svg viewBox="0 0 64 64" width="29" height="29" aria-hidden="true">
                 <defs>
                     <linearGradient id="compassFace" x1="0" y1="0" x2="0.8" y2="1">
                         <stop offset="0" stop-color="#FFFFFF"/>
@@ -3967,10 +4269,17 @@ h1 { font-size: clamp(34px,5vw,48px); font-weight: 650; letter-spacing: -1.8px; 
                 <circle cx="32" cy="32" r="1.2" fill="#5575AE"/>
             </svg>
         </div>
-        <span>Safari</span>
+        <div class="brand-meta">
+            <span>SafariWindows</span>
+            <span class="brand-caption">YOUR BROWSER</span>
+        </div>
     </div>
-    <div class="datetime"><div class="time" id="clock">00:00</div><div class="date" id="date"></div></div>
+    <div class="datetime">
+        <div class="time" id="clock">00:00</div>
+        <div class="date" id="date"></div>
+    </div>
 </header>
+
 <section class="hero">
     <div class="eyebrow">YOUR PERSONAL SPACE</div>
     <h1 id="greeting">Добро пожаловать</h1>
@@ -3978,22 +4287,32 @@ h1 { font-size: clamp(34px,5vw,48px); font-weight: 650; letter-spacing: -1.8px; 
     <form class="search-form" id="searchForm">
         <div class="search-box">
             <span class="search-icon">⌕</span>
-            <input class="search-input" id="searchInput" type="text" placeholder="Поиск или адрес сайта..." autocomplete="off" autofocus>
-            <button class="search-button" type="submit">→</button>
+            <input class="search-input" id="searchInput" type="text"
+                   placeholder="Поиск или адрес сайта..." autocomplete="off" autofocus>
+            <button class="search-button" type="submit" aria-label="Искать">→</button>
         </div>
     </form>
+    <div class="search-note">Введите запрос или адрес сайта и нажмите Enter</div>
 </section>
-<section>
-    <div class="section-heading"><div class="section-title">Избранное</div><div class="section-description">Ваши любимые сайты</div></div>
+
+<section class="favorites-section">
+    <div class="section-heading">
+        <div class="section-title">Быстрый доступ</div>
+        <div class="section-description">Ваши избранные сайты</div>
+    </div>
     <div class="favorites"><!--BOOKMARKS--></div>
 </section>
-<footer class="footer">SAFARI WINDOWS · POWERED BY WEBVIEW2</footer>
+
+<footer class="footer">SAFARIWINDOWS · POWERED BY WEBVIEW2</footer>
 </main>
+
 <script>
 function updateClock() {
     const now = new Date();
-    document.getElementById("clock").textContent = now.toLocaleTimeString("ru-RU", {hour:"2-digit",minute:"2-digit"});
-    document.getElementById("date").textContent = now.toLocaleDateString("ru-RU", {weekday:"long",day:"numeric",month:"long"});
+    document.getElementById("clock").textContent =
+        now.toLocaleTimeString("ru-RU", {hour:"2-digit", minute:"2-digit"});
+    document.getElementById("date").textContent =
+        now.toLocaleDateString("ru-RU", {weekday:"long", day:"numeric", month:"long"});
     const hour = now.getHours();
     let greeting = "Добрый день";
     if (hour >= 5 && hour < 12) greeting = "Доброе утро";
@@ -4004,6 +4323,7 @@ function updateClock() {
 }
 updateClock();
 setInterval(updateClock, 1000);
+
 document.getElementById("searchForm").addEventListener("submit", function(event) {
     event.preventDefault();
     const value = document.getElementById("searchInput").value.trim();
@@ -4291,6 +4611,26 @@ class BrowserSettingsDialog(MacDialog):
         hint.setObjectName("SettingsHint")
         hint.setWordWrap(True)
         card_layout.addWidget(hint)
+
+        background_card, background_layout = self._make_card(layout)
+        background_title = QLabel("Фон стартовой страницы")
+        background_title.setObjectName("SettingsFieldTitle")
+        background_layout.addWidget(background_title)
+        self.start_page_background_combo = QComboBox()
+        self.start_page_background_combo.setObjectName("SettingsCombo")
+        for background_key, background_label in START_PAGE_BACKGROUNDS.items():
+            self.start_page_background_combo.addItem(background_label, background_key)
+        selected_background = str(self._settings.get("start_page_background", "aurora"))
+        background_index = self.start_page_background_combo.findData(selected_background)
+        self.start_page_background_combo.setCurrentIndex(background_index if background_index >= 0 else 0)
+        background_layout.addWidget(self.start_page_background_combo, 0, Qt.AlignmentFlag.AlignLeft)
+        background_hint = QLabel(
+            "Фон применяется только к встроенной стартовой странице. Можно выбрать один из пяти встроенных вариантов."
+        )
+        background_hint.setObjectName("SettingsHint")
+        background_hint.setWordWrap(True)
+        background_layout.addWidget(background_hint)
+
         layout.addStretch(1)
         return page
 
@@ -4488,6 +4828,7 @@ class BrowserSettingsDialog(MacDialog):
             "restore_previous_session": self.restore_session_check.isChecked(),
             "confirm_close_with_multiple_tabs": self.confirm_close_check.isChecked(),
             "theme": str(self.theme_combo.currentData() or "light"),
+            "start_page_background": str(self.start_page_background_combo.currentData() or "aurora"),
             "offer_password_save": self.offer_password_save_check.isChecked(),
             "offer_password_autofill": self.offer_password_autofill_check.isChecked(),
         }
@@ -6180,6 +6521,8 @@ class SafariWindows(QMainWindow):
         if settings.get("search_engine") not in SEARCH_ENGINES:
             settings["search_engine"] = DEFAULT_SETTINGS["search_engine"]
         settings["home_page"] = str(settings.get("home_page") or "").strip()
+        if settings.get("start_page_background") not in START_PAGE_BACKGROUNDS:
+            settings["start_page_background"] = DEFAULT_SETTINGS["start_page_background"]
         settings["download_directory"] = str(settings.get("download_directory") or "").strip()
         settings["save_history"] = bool(settings.get("save_history", True))
         settings["clear_history_on_exit"] = bool(settings.get("clear_history_on_exit", False))
@@ -6522,6 +6865,11 @@ class SafariWindows(QMainWindow):
             self.build_bookmark_cards(),
         )
         page = page.replace("__SAFARI_SEARCH_URL_TEMPLATE__", search_template)
+        background = str(self.settings.get("start_page_background", "aurora"))
+        if background not in START_PAGE_BACKGROUNDS:
+            background = "aurora"
+        page = page.replace("__SAFARI_START_BACKGROUND__", background)
+        page = page.replace("__SAFARI_THEME__", ACTIVE_THEME)
         if ACTIVE_THEME == "dark":
             page = page.replace("</style>", DARK_START_PAGE_CSS + "\n</style>", 1)
         return page
