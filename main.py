@@ -3944,6 +3944,23 @@ body[data-theme="dark"] .empty-favorites {
     background: rgba(28,34,46,.72) !important;
     border-color: rgba(255,255,255,.17) !important;
 }
+body[data-theme="dark"] .recent-site {
+    color: #EDF1F8 !important;
+    background: rgba(28,34,46,.78) !important;
+    border-color: rgba(255,255,255,.11) !important;
+}
+body[data-theme="dark"] .recent-site:hover {
+    background: rgba(39,48,64,.94) !important;
+}
+body[data-theme="dark"] .recent-icon { background: rgba(255,255,255,.09) !important; }
+body[data-theme="dark"] .recent-fallback { color: #E7ECF6 !important; }
+body[data-theme="dark"] .recent-domain,
+body[data-theme="dark"] .recent-time { color: #9CA7B8 !important; }
+body[data-theme="dark"] .empty-recent {
+    color: #A9B2C0 !important;
+    background: rgba(28,34,46,.62) !important;
+    border-color: rgba(255,255,255,.15) !important;
+}
 body[data-theme="dark"] .footer { color: #778295 !important; }
 body[data-theme="dark"] ::-webkit-scrollbar-track { background: #111722; }
 body[data-theme="dark"] ::-webkit-scrollbar-thumb {
@@ -4665,7 +4682,13 @@ class BrowserSettingsDialog(MacDialog):
         background_layout.addWidget(background_title)
         self.start_page_background_combo = QComboBox()
         self.start_page_background_combo.setObjectName("SettingsCombo")
+        self._start_page_custom_background = str(
+            self._settings.get("start_page_custom_background", "") or ""
+        )
+        custom_background_available = Path(self._start_page_custom_background).is_file()
         for background_key, background_label in START_PAGE_BACKGROUNDS.items():
+            if background_key == "custom" and not custom_background_available:
+                continue
             self.start_page_background_combo.addItem(background_label, background_key)
         selected_background = str(self._settings.get("start_page_background", "aurora"))
         background_index = self.start_page_background_combo.findData(selected_background)
@@ -4693,9 +4716,6 @@ class BrowserSettingsDialog(MacDialog):
         background_actions.addStretch(1)
         background_layout.addLayout(background_actions)
 
-        self._start_page_custom_background = str(
-            self._settings.get("start_page_custom_background", "") or ""
-        )
         self.start_page_background_file_label = QLabel(
             Path(self._start_page_custom_background).name
             if self._start_page_custom_background and Path(self._start_page_custom_background).is_file()
@@ -7105,6 +7125,7 @@ class SafariWindows(QMainWindow):
         page = page.replace("__SAFARI_THEME__", ACTIVE_THEME)
         if ACTIVE_THEME == "dark":
             page = page.replace("</style>", DARK_START_PAGE_CSS + "\n</style>", 1)
+        page = page.replace("__SAFARI_CUSTOM_BACKGROUND_DATA__", custom_background_data)
         return page
 
     def refresh_start_pages(self):
